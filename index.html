@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Agenda Inteligente - Premium Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <style>
+        /* --- ESTILOS GENERALES Y PALETA PREMIUM --- */
+        :root {
+            --bg-main: #0f172a;       /* Fondo oscuro profundo */
+            --bg-card: #1e293b;       /* Fondo de las tarjetas */
+            --text-main: #f8fafc;     /* Texto principal claro */
+            --text-muted: #94a3b8;    /* Texto secundario/atenuado */
+            --primary: #3b82f6;       /* Azul brillante moderno */
+            --primary-hover: #2563eb; /* Azul hover */
+            --success: #10b981;       /* Verde esmeralda */
+            --success-hover: #059669; /* Verde hover */
+            --danger: #ef4444;        /* Rojo coral */
+            --danger-hover: #dc2626;  /* Rojo hover */
+            --border-color: #334155;  /* Bordes sutiles oscuros */
+        }
+
+        * { box-sizing: border-box; font-family: 'Urbanist', sans-serif; transition: all 0.25s ease; }
+        
+        body { background-color: var(--bg-main); margin: 0; padding: 30px; color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        
+        .container { width: 100%; max-width: 1100px; margin: 0 auto; background: var(--bg-card); padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); }
+        
+        h1, h2, h3, h4 { font-weight: 700; margin-top: 0; letter-spacing: -0.02em; }
+        h1 { font-size: 32px; text-align: center; margin-bottom: 30px; background: linear-gradient(to right, #3b82f6, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        h3 { font-size: 20px; color: var(--text-main); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; }
+
+        /* --- CAMPOS DE ENTRADA (INPUTS) --- */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+        input, select { width: 100%; padding: 14px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 16px; font-weight: 500; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); background: rgba(15, 23, 42, 0.9); }
+        input::placeholder { color: #475569; }
+
+        /* --- BOTONES --- */
+        button { background-color: var(--primary); color: white; padding: 14px 20px; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        button:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); }
+        button:active { transform: translateY(0); }
+
+        /* --- SECCIÓN DE AUTENTICACIÓN (TABS) --- */
+        .auth-tabs { display: flex; background: rgba(15, 23, 42, 0.8); padding: 6px; border-radius: 16px; margin-bottom: 30px; border: 1px solid var(--border-color); }
+        .tab-btn { flex: 1; padding: 12px; background: transparent; border: none; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--text-muted); border-radius: 12px; box-shadow: none; }
+        .tab-btn:hover { color: var(--text-main); transform: none; box-shadow: none; }
+        .tab-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 1px solid var(--border-color); }
+        .auth-section { display: none; }
+        .auth-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard { display: none; animation: fadeIn 0.5s ease; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); }
+        .dashboard-header h2 { margin: 0; font-size: 26px; }
+        .dashboard-header h2 span { color: var(--primary); }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        
+        /* CONTENEDORES DE LISTAS */
+        .checklist-container { background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); padding: 25px; border-radius: 20px; display: flex; flex-direction: column; }
+        
+        /* ITEMS DE LA LISTA */
+        .checklist-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--bg-card); border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border-color); border-left: 5px solid var(--primary); }
+        .checklist-item:hover { border-color: #475569; transform: translateX(3px); }
+        .checklist-item span { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+        .checklist-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; border-radius: 6px; accent-color: var(--primary); }
+        .checklist-item a { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 12px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; }
+        .checklist-item a:hover { background: var(--primary); color: white; }
+
+        /* BUSCADORES INTEGRADOS */
+        .search-input { padding: 10px 14px; font-size: 14px; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 15px; background-color: rgba(15, 23, 42, 0.8); }
+        
+        /* CONFIGURACIÓN DEL SCROLLBAR */
+        #lista-tareas, #lista-repo { max-height: 240px; overflow-y: auto; padding-right: 8px; margin-top: 5px; }
+        #lista-tareas::-webkit-scrollbar, #lista-repo::-webkit-scrollbar { width: 6px; }
+        #lista-tareas::-webkit-scrollbar-thumb, #lista-repo::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        #lista-tareas::-webkit-scrollbar-thumb:hover, #lista-repo::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* BOTÓN ELIMINAR MINIMALISTA */
+        .btn-del { width: 28px; height: 28px; background: rgba(239, 68, 68, 0.1); color: var(--danger); border-radius: 8px; font-size: 12px; padding: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+        .btn-del:hover { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); transform: scale(1.05); }
+
+        /* --- KANBAN EXCLUSIVO --- */
+        #modulo-kanban { grid-column: span 2; display: none; background: rgba(15, 23, 42, 0.5); padding: 25px; border-radius: 20px; border: 1px solid var(--border-color); }
+        .kanban-cols { display: flex; gap: 20px; margin-top: 15px; }
+        .k-col { flex: 1; background: var(--bg-card); padding: 15px; border-radius: 16px; min-height: 180px; border: 1px solid var(--border-color); }
+        .k-col h4 { font-size: 15px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .k-card { background: rgba(15, 23, 42, 0.6); padding: 12px 16px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 14px; font-weight: 500; border-left: 3px solid var(--primary); }
+
+        /* --- CALENDARIO PREMIUM --- */
+        #calendar-section { grid-column: span 2; margin-top: 10px; }
+        #calendar { background: rgba(15, 23, 42, 0.3); padding: 20px; border: 1px solid var(--border-color); border-radius: 20px; color: var(--text-main); }
+        
+        /* Ajustes visuales internos de FullCalendar para acoplar al Modo Oscuro */
+        .fc { --fc-border-color: #334155; --fc-page-bg-color: transparent; }
+        .fc .fc-toolbar-title { font-size: 20px; font-weight: 700; text-transform: capitalize; }
+        .fc .fc-button-primary { background-color: var(--bg-card); border-color: var(--border-color); font-weight: 600; text-transform: capitalize; }
+        .fc .fc-button-primary:hover { background-color: var(--border-color); }
+        .fc .fc-button-primary:disabled { background-color: var(--bg-main); opacity: 0.5; }
+        .fc .fc-daygrid-day:hover { background: rgba(59, 130, 246, 0.05); cursor: pointer; }
+
+        /* --- ANIMACIÓN ENTRADA --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="auth-container">
+        <h1>Agenda SaaS Inteligente</h1>
+        <div class="auth-tabs">
+            <button type="button" class="tab-btn active" onclick="cambiarTab('login')">Ingresar</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('registro')">Registrarse</button>
+        </div>
+        
+        <div id="login-section" class="auth-section active">
+            <div class="form-group"><label>Correo Electrónico</label><input type="email" id="l-email" placeholder="nombre@ejemplo.com"></div>
+            <div class="form-group"><label>Contraseña</label><input type="password" id="l-pass" placeholder="••••••••"></div>
+            <button type="button" onclick="login()">Iniciar Sesión</button>
+        </div>
+        
+        <div id="registro-section" class="auth-section">
+            <div class="form-group"><label>Nombre Completo</label><input type="text" id="r-nombre" placeholder="Ej. Carlos Loera"></div>
+            <div class="form-group"><label>Correo Electrónico</label><input type="email" id="r-email" placeholder="nombre@ejemplo.com"></div>
+            <div class="form-group"><label>Contraseña Segura</label><input type="password" id="r-pass" placeholder="Crea una contraseña"></div>
+            <div class="form-group"><label>Especialidad / Profesión</label><select id="r-prof"></select></div>
+            <button type="button" onclick="registrar()">Crear Cuenta Premium</button>
+        </div>
+    </div>
+
+    <div id="mensaje"></div>
+
+    <div id="dashboard">
+        <div class="dashboard-header">
+            <h2>Bienvenido, <span id="u-name"></span>  (<span id="u-prof" style="color: var(--text-muted); font-size:18px;"></span>)</h2>
+            <button onclick="logout()" style="width: auto; background: var(--danger); padding: 10px 20px; box-shadow: none;">Cerrar Sesión</button>
+        </div>
+
+        <div class="grid-layout">
+            <div class="checklist-container">
+                <h3>Checklist de Actividades</h3>
+                <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+                    <input type="text" id="t-texto" placeholder="¿Qué harás hoy?..." style="flex: 2;">
+                    <input type="date" id="t-fecha" style="flex: 1.2;">
+                    <button onclick="addTarea()" style="width: auto; background: var(--success); box-shadow: none;">+</button>
+                </div>
+                <input type="text" id="buscar-tarea" class="search-input" placeholder=" Buscar actividad..." oninput="filtrarTareas()">
+                <div id="lista-tareas"></div>
+            </div>
+
+            <div class="checklist-container">
+                <h3>Repositorio de Trabajos</h3>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="text" id="f-titulo" placeholder="Título o nombre del archivo descriptivo">
+                </div>
+                <input type="file" id="f-file" style="margin-bottom: 15px; padding: 10px;">
+                <button type="button" id="btn-subir" onclick="uploadFile(event); return false;" style="background: var(--primary); margin-bottom: 20px;">Subir Documento</button>
+                <input type="text" id="buscar-repo" class="search-input" placeholder=" Buscar en el repositorio..." oninput="filtrarRepo()">
+                <div id="lista-repo"></div>
+            </div>
+
+            <div id="modulo-kanban">
+                <h3>Tablero Kanban de Ingeniería</h3>
+                <div class="kanban-cols">
+                    <div class="k-col"><h4>Pendiente</h4><div class="k-card">Refactorizar endpoints API</div></div>
+                    <div class="k-col"><h4>En curso</h4><div class="k-card">Pruebas de Calendario Local</div></div>
+                    <div class="k-col"><h4>Completado</h4><div class="k-card">Seguridad JWT e Inyección de Semillas</div></div>
+                </div>
+            </div>
+
+            <div id="calendar-section">
+                <h3>Planificación Mensual</h3>
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+    let uId = null;
+    let calendar = null;
+    let todasLasTareas = [];
+    let todoElRepo = [];
+
+    window.onload = async () => {
+        const res = await fetch(`${API}/profesiones`);
+        const profs = await res.json();
+        const sel = document.getElementById('r-prof');
+        profs.forEach(p => sel.innerHTML += `<option value="${p._id}">${p.nombre}</option>`);
+    };
+
+    function cambiarTab(t) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase().includes(t)));
+        document.querySelectorAll('.auth-section').forEach(s => s.classList.toggle('active', s.id.includes(t)));
+    }
+
+    async function registrar() {
+        const nombre = document.getElementById('r-nombre').value;
+        const email = document.getElementById('r-email').value;
+        const password = document.getElementById('r-pass').value;
+        const profesionId = document.getElementById('r-prof').value;
+
+        if(!nombre || !email || !password || !profesionId) return alert('Por favor llena todos los campos');
+
+        const res = await fetch(`${API}/registro`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ nombre, email, password, profesionId })
+        });
+        const data = await res.json();
+
+        if(res.ok) {
+            alert('¡Registro exitoso! Ya puedes iniciar sesión.');
+            cambiarTab('login');
+            document.getElementById('r-nombre').value = '';
+            document.getElementById('r-email').value = '';
+            document.getElementById('r-pass').value = '';
+        } else {
+            alert(data.error);
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('l-email').value;
+        const password = document.getElementById('l-pass').value;
+        const res = await fetch(`${API}/login`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email, password})
+        });
+        const data = await res.json();
+        if(res.ok) {
+            uId = data.usuario._id;
+            document.getElementById('u-name').innerText = data.usuario.nombre;
+            document.getElementById('u-prof').innerText = data.usuario.profesionNombre;
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            if(data.usuario.profesionNombre === 'Informático') document.getElementById('modulo-kanban').style.display = 'block';
+            
+            todasLasTareas = data.usuario.checklist_personal || [];
+            todoElRepo = data.usuario.portafolio || [];
+
+            renderTasks(todasLasTareas);
+            renderRepo(todoElRepo);
+            initCalendar(todasLasTareas);
+        } else alert(data.error);
+    }
+
+    function renderTasks(tasks) {
+        const cont = document.getElementById('lista-tareas');
+        cont.innerHTML = '';
+        if(tasks.length === 0) {
+            cont.innerHTML = '<p style="color:var(--text-muted); font-style:italic; font-size:14px; text-align:center; padding-top:10px;">No hay actividades registradas.</p>';
+            return;
+        }
+        tasks.forEach(t => {
+            cont.innerHTML += `
+                <div class="checklist-item" style="${t.completado ? 'border-left-color: var(--success); opacity: 0.7;' : ''}">
+                    <span>
+                        <input type="checkbox" ${t.completado ? 'checked' : ''} onchange="toggleTask('${t._id}', this.checked)"> 
+                        <span style="${t.completado ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${t.tarea}</span>
+                    </span>
+                    <button onclick="delTask('${t._id}')" class="btn-del">✕</button>
+                </div>`;
+        });
+    }
+
+    function filtrarTareas() {
+        const textoBusqueda = document.getElementById('buscar-tarea').value.toLowerCase();
+        const tareasFiltradas = todasLasTareas.filter(t => t.tarea.toLowerCase().includes(textoBusqueda));
+        renderTasks(tareasFiltradas);
+    }
+
+    function filtrarRepo() {
+        const textoBusqueda = document.getElementById('buscar-repo').value.toLowerCase();
+        const repoFiltrado = todoElRepo.filter(i => (i.titulo || 'Sin título').toLowerCase().includes(textoBusqueda));
+        renderRepo(repoFiltrado);
+    }
+
+    function initCalendar(tasks) {
+        const calEl = document.getElementById('calendar');
+        
+        const events = tasks.map(t => {
+            let fechaBase = t.fecha_inicio ? t.fecha_inicio : new Date().toISOString();
+            let fechaLimpia = fechaBase.includes('T') ? fechaBase.split('T')[0] : fechaBase;
+
+            return { 
+                title: t.tarea, 
+                start: fechaLimpia, 
+                color: t.completado ? '#10b981' : '#3b82f6' 
+            };
+        });
+        
+        if(calendar) calendar.destroy();
+        calendar = new FullCalendar.Calendar(calEl, { 
+            initialView: 'dayGridMonth', 
+            locale: 'es', 
+            events: events,
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            }
+        });
+        
+        setTimeout(() => { calendar.render(); }, 150);
+    }
+
+    async function addTarea() {
+        const tarea = document.getElementById('t-texto').value;
+        const fechaSeleccionada = document.getElementById('t-fecha').value;
+
+        if(!tarea) return alert('Escribe una tarea primero');
+
+        const res = await fetch(`${API}/usuario/${uId}/tarea`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ 
+                tarea: tarea,
+                fecha_inicio: fechaSeleccionada ? fechaSeleccionada : new Date().toISOString().split('T')[0]
+            })
+        });
+        const data = await res.json();
+        
+        if(res.ok) {
+            document.getElementById('t-texto').value = '';
+            document.getElementById('t-fecha').value = '';
+            document.getElementById('buscar-tarea').value = ''; 
+            
+            todasLasTareas = data.checklist; 
+            renderTasks(todasLasTareas);
+            initCalendar(todasLasTareas);
+        } else {
+            alert(data.error);
+        }
+    }
+
+    async function toggleTask(tId, estado) {
+        const res = await fetch(`${API}/usuario/${uId}/tarea/${tId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ completado: estado })
+        });
+        const data = await res.json();
+        
+        todasLasTareas = data.checklist; 
+        document.getElementById('buscar-tarea').value ? filtrarTareas() : renderTasks(todasLasTareas);
+        initCalendar(todasLasTareas);
+    }
+
+    async function delTask(tId) {
+        if(!confirm('¿Deseas eliminar esta tarea?')) return;
+        const res = await fetch(`${API}/usuario/${uId}/tarea/${tId}`, {
+            method: 'DELETE'
+        });
+        const data = await res.json();
+        if(res.ok) {
+            todasLasTareas = data.checklist; 
+            document.getElementById('buscar-tarea').value ? filtrarTareas() : renderTasks(todasLasTareas);
+            initCalendar(todasLasTareas);
+        }
+    }
+
+    async function uploadFile(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        const f = document.getElementById('f-file').files[0];
+        const titulo = document.getElementById('f-titulo').value;
+
+        if(!f) return alert('Por favor, selecciona un archivo primero');
+        
+        const btnSubir = document.getElementById('btn-subir');
+        btnSubir.disabled = true;
+        btnSubir.innerText = 'Subiendo...';
+        
+        const fd = new FormData(); 
+        fd.append('archivo', f);
+        fd.append('titulo', titulo.trim() !== "" ? titulo : 'Documento Adjunto');
+        
+        try {
+            const res = await fetch(`${API}/usuario/${uId}/portafolio`, { 
+                method: 'POST', 
+                body: fd 
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                document.getElementById('f-file').value = ''; 
+                document.getElementById('f-titulo').value = ''; 
+                document.getElementById('buscar-repo').value = ''; 
+                
+                todoElRepo = data.portafolio; 
+                renderRepo(todoElRepo); 
+                alert('¡Archivo subido con éxito!');
+            } else {
+                alert(data.error || 'Error al subir el archivo');
+            }
+        } catch (error) {
+            console.error('Error en la petición de subida:', error);
+            alert('Hubo un problema de conexión con el servidor.');
+        } finally {
+            btnSubir.disabled = false;
+            btnSubir.innerText = 'Subir Documento';
+        }
+    }
+
+    function renderRepo(repo) {
+        const cont = document.getElementById('lista-repo');
+        if(repo.length === 0) {
+            cont.innerHTML = '<p style="color:var(--text-muted); font-style:italic; font-size:14px; text-align:center; padding-top:10px;">No se encontraron archivos en la nube.</p>';
+            return;
+        }
+        cont.innerHTML = repo.map(i => `
+            <div class="checklist-item">
+                <span> ${i.titulo || 'Sin título'}</span> 
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a href="http://localhost:3000${i.url_archivo}" target="_blank">Abrir</a>
+                    <button onclick="delFile('${i._id}')" class="btn-del">✕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // === FUNCIÓN PARA BORRAR ARCHIVOS LOCALES ===
+    async function delFile(idArchivo) {
+        if(!confirm('¿Deseas eliminar este archivo de forma permanente del servidor local?')) return;
+        
+        try {
+            const res = await fetch(`${API}/usuario/${uId}/portafolio/${idArchivo}`, {
+                method: 'DELETE'
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                todoElRepo = data.portafolio; // Sincronizamos la memoria global del cliente
+                document.getElementById('buscar-repo').value ? filtrarRepo() : renderRepo(todoElRepo);
+                alert('¡Archivo eliminado con éxito del disco local!');
+            } else {
+                alert(data.error || 'No se pudo eliminar el archivo');
+            }
+        } catch (error) {
+            console.error('Error al conectar con la ruta de borrado:', error);
+            alert('Hubo un error de conexión al intentar borrar el archivo.');
+        }
+    }
+
+    function logout() { location.reload(); }
+</script>
+</body>
+</html>
