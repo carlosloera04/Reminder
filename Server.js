@@ -13,7 +13,7 @@ app.use(express.json()); // Para poder recibir JSON en el body
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Conexión a MongoDB (Asegúrate de tener tu string de conexión en un archivo .env)
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/agendaProfesiones';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/reminderDB';
 
 mongoose.connect(MONGO_URI)
     .then(() => console.log('Conectado a MongoDB exitosamente'))

@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Profession = require('./models/Profession');
 
 // Conexión a tu base de datos local
-mongoose.connect('mongodb://localhost:27017/agendaProfesiones');
+mongoose.connect('mongodb://localhost:27017/reminderDB');
 
 const profesiones = [
     {

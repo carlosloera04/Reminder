@@ -189,10 +189,31 @@
     let todoElRepo = [];
 
     window.onload = async () => {
-        const res = await fetch(`${API}/profesiones`);
-        const profs = await res.json();
         const sel = document.getElementById('r-prof');
-        profs.forEach(p => sel.innerHTML += `<option value="${p._id}">${p.nombre}</option>`);
+        sel.innerHTML = '<option value="">Cargando profesiones...</option>';
+        console.log('Cargando profesiones desde:', `${API}/profesiones`);
+        try {
+            const res = await fetch(`${API}/profesiones`);
+            console.log('Respuesta /profesiones status:', res.status);
+            if (!res.ok) {
+                console.error('Error al obtener profesiones', res.status);
+                sel.innerHTML = '<option value="">Error al cargar profesiones</option>';
+                document.getElementById('mensaje').innerText = 'No se pudieron cargar las profesiones (ver consola).';
+                return;
+            }
+            const profs = await res.json();
+            if (!profs || profs.length === 0) {
+                sel.innerHTML = '<option value="">No hay profesiones disponibles</option>';
+                return;
+            }
+            sel.innerHTML = '<option value="">Selecciona una profesión</option>';
+            profs.forEach(p => sel.innerHTML += `<option value="${p._id}">${p.nombre}</option>`);
+            console.log('Profesiones cargadas:', profs.length);
+        } catch (err) {
+            console.error('Fetch error al cargar profesiones:', err);
+            sel.innerHTML = '<option value="">Error de conexión</option>';
+            document.getElementById('mensaje').innerText = 'Error al conectar con la API. Asegúrate de que el servidor esté corriendo.';
+        }
     };
 
     function cambiarTab(t) {
