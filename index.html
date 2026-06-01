@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Agenda Inteligente - Premium Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -164,7 +165,14 @@
                 <div id="lista-repo"></div>
             </div>
 
-           
+           <div class="stats-container" style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+        <span id="progress-text" style="font-weight: bold; color: var(--text-color);">0% completado</span>
+    </div>
+    <div style="width: 100%; background: #e0e0e0; border-radius: 10px; height: 10px; overflow: hidden;">
+        <div id="progress-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.5s ease-in-out;"></div>
+    </div>
+</div>
 
             <div id="calendar-section">
                 <h3>Planificación Mensual</h3>
@@ -324,6 +332,20 @@
         
         setTimeout(() => { calendar.render(); }, 150);
     }
+    function updateProgressBar(tasks) {
+    const total = tasks.length;
+    // Filtramos las tareas que tienen la propiedad 'completado' como true
+    const completadas = tasks.filter(t => t.completado).length;
+    
+    // Calculamos el porcentaje
+    const porcentaje = total === 0 ? 0 : Math.round((completadas / total) * 100);
+
+    const bar = document.getElementById('progress-bar');
+    const text = document.getElementById('progress-text');
+
+    if (bar) bar.style.width = `${porcentaje}%`;
+    if (text) text.innerText = `${porcentaje}% completado`;
+}
 
     async function addTarea() {
         const tarea = document.getElementById('t-texto').value;
@@ -354,18 +376,30 @@
         }
     }
 
-    async function toggleTask(tId, estado) {
-        const res = await fetch(`${API}/usuario/${uId}/tarea/${tId}`, {
-            method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ completado: estado })
+   async function toggleTask(tId, estado) {
+    const res = await fetch(`${API}/usuario/${uId}/tarea/${tId}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ completado: estado })
+    });
+    const data = await res.json();
+    
+    todasLasTareas = data.checklist; 
+    
+    // --- AQUÍ LA INNOVACIÓN: Gamificación ---
+    // Solo disparamos el confeti si la tarea se marcó como completada (estado es true)
+    if (estado) {
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 }
         });
-        const data = await res.json();
-        
-        todasLasTareas = data.checklist; 
-        document.getElementById('buscar-tarea').value ? filtrarTareas() : renderTasks(todasLasTareas);
-        initCalendar(todasLasTareas);
     }
+
+    document.getElementById('buscar-tarea').value ? filtrarTareas() : renderTasks(todasLasTareas);
+    updateProgressBar(todasLasTareas);
+    initCalendar(todasLasTareas);
+}
 
     async function delTask(tId) {
         if(!confirm('¿Deseas eliminar esta tarea?')) return;
