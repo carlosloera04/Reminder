@@ -164,14 +164,7 @@
                 <div id="lista-repo"></div>
             </div>
 
-            <div id="modulo-kanban">
-                <h3>Tablero Kanban de Ingeniería</h3>
-                <div class="kanban-cols">
-                    <div class="k-col"><h4>Pendiente</h4><div class="k-card">Refactorizar endpoints API</div></div>
-                    <div class="k-col"><h4>En curso</h4><div class="k-card">Pruebas de Calendario Local</div></div>
-                    <div class="k-col"><h4>Completado</h4><div class="k-card">Seguridad JWT e Inyección de Semillas</div></div>
-                </div>
-            </div>
+           
 
             <div id="calendar-section">
                 <h3>Planificación Mensual</h3>
@@ -259,11 +252,10 @@
         if(res.ok) {
             uId = data.usuario._id;
             document.getElementById('u-name').innerText = data.usuario.nombre;
-            document.getElementById('u-prof').innerText = data.usuario.profesionNombre;
             document.getElementById('auth-container').style.display = 'none';
             document.getElementById('dashboard').style.display = 'block';
-            if(data.usuario.profesionNombre === 'Informático') document.getElementById('modulo-kanban').style.display = 'block';
             
+            // Kanban eliminado: Ya no se busca ni se activa nada del Kanban aquí
             todasLasTareas = data.usuario.checklist_personal || [];
             todoElRepo = data.usuario.portafolio || [];
 
@@ -389,50 +381,56 @@
     }
 
     async function uploadFile(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        
-        const f = document.getElementById('f-file').files[0];
-        const titulo = document.getElementById('f-titulo').value;
-
-        if(!f) return alert('Por favor, selecciona un archivo primero');
-        
-        const btnSubir = document.getElementById('btn-subir');
-        btnSubir.disabled = true;
-        btnSubir.innerText = 'Subiendo...';
-        
-        const fd = new FormData(); 
-        fd.append('archivo', f);
-        fd.append('titulo', titulo.trim() !== "" ? titulo : 'Documento Adjunto');
-        
-        try {
-            const res = await fetch(`${API}/usuario/${uId}/portafolio`, { 
-                method: 'POST', 
-                body: fd 
-            });
-            const data = await res.json();
-            
-            if(res.ok) {
-                document.getElementById('f-file').value = ''; 
-                document.getElementById('f-titulo').value = ''; 
-                document.getElementById('buscar-repo').value = ''; 
-                
-                todoElRepo = data.portafolio; 
-                renderRepo(todoElRepo); 
-                alert('¡Archivo subido con éxito!');
-            } else {
-                alert(data.error || 'Error al subir el archivo');
-            }
-        } catch (error) {
-            console.error('Error en la petición de subida:', error);
-            alert('Hubo un problema de conexión con el servidor.');
-        } finally {
-            btnSubir.disabled = false;
-            btnSubir.innerText = 'Subir Documento';
-        }
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
     }
+
+    // Usamos el ID original tal como lo definiste
+    const inputTitulo = document.getElementById('f-titulo');
+    const f = document.getElementById('f-file').files[0];
+
+    // Validación estricta
+    if (!f) return alert('Por favor, selecciona un archivo primero');
+    
+    // Obtenemos el valor directamente del elemento
+    const titulo = inputTitulo.value ? inputTitulo.value.trim() : '';
+
+    const btnSubir = document.getElementById('btn-subir');
+    btnSubir.disabled = true;
+    btnSubir.innerText = 'Subiendo...';
+
+    const fd = new FormData();
+    fd.append('archivo', f);
+    // Si el input está vacío, enviamos "Documento Adjunto"
+    fd.append('titulo', titulo !== "" ? titulo : 'Documento Adjunto');
+
+    try {
+        const res = await fetch(`${API}/usuario/${uId}/portafolio`, {
+            method: 'POST',
+            body: fd
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            // Limpiamos los campos
+            document.getElementById('f-file').value = '';
+            inputTitulo.value = ''; 
+            
+            todoElRepo = data.portafolio;
+            renderRepo(todoElRepo);
+            alert('¡Archivo subido con éxito!');
+        } else {
+            alert(data.error || 'Error al subir el archivo');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Hubo un error de conexión.');
+    } finally {
+        btnSubir.disabled = false;
+        btnSubir.innerText = 'Subir Documento';
+    }
+}
 
     function renderRepo(repo) {
         const cont = document.getElementById('lista-repo');
