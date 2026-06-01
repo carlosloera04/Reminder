@@ -28,7 +28,29 @@
 
         * { box-sizing: border-box; font-family: 'Urbanist', sans-serif; transition: all 0.25s ease; }
         
-        body { background-color: var(--bg-main); margin: 0; padding: 30px; color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        /* Animación del fondo, manteniendo layout y colores variables */
+        body {
+            background-color: var(--bg-main);
+            margin: 0;
+            padding: 30px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Urbanist', sans-serif;
+
+            /* Fondo animado (gradiente cambiante) */
+            background: linear-gradient(-45deg, #0c0c25, #38529b, #060664, #141933);
+            background-size: 400% 400%;
+            animation: gradientBG 5s ease infinite;
+        }
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
         
         .container { width: 100%; max-width: 1100px; margin: 0 auto; background: var(--bg-card); padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); }
         
@@ -255,13 +277,11 @@
     recognition.lang = 'es-ES';
 
     recognition.onstart = () => {
-        btnVoz.classList.add('grabando'); // <-- Aquí se activa el pulso
-        btnVoz.innerText = '🎙️';
+        btnVoz.classList.add('grabando'); // <-- activa pulso visual sin cambiar el icono
     };
 
     recognition.onend = () => {
-        btnVoz.classList.remove('grabando'); // <-- Aquí se quita
-        btnVoz.innerText = '🎤';
+        btnVoz.classList.remove('grabando'); // <-- quita pulso
     };
 
     recognition.onresult = (event) => {
