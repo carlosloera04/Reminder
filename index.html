@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* --- ESTILOS GENERALES Y PALETA PREMIUM --- */
         :root {
@@ -41,6 +42,24 @@
         input, select { width: 100%; padding: 14px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 16px; font-weight: 500; }
         input:focus, select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); background: rgba(15, 23, 42, 0.9); }
         input::placeholder { color: #475569; }
+
+        /* --- VOICE INPUT (MIC BUTTON) --- */
+        .voice-input { display: flex; align-items: center; gap: 8px; flex: 2; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.02); padding: 4px; }
+        .voice-input button#btn-voz { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(255,255,255,0.03); border-radius: 8px; cursor: pointer; color: var(--text-main); font-size: 18px; padding: 0; }
+        .voice-input button#btn-voz:hover { background: rgba(59,130,246,0.06); }
+        .voice-input input#t-texto { flex: 1; border: none; background: transparent; padding: 10px 8px; color: var(--text-main); outline: none; font-size: 15px; }
+
+        @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+}
+
+.grabando {
+    animation: pulse 1.5s infinite;
+    background: #ffcccc !important;
+    border-radius: 50%;
+}
 
         /* --- BOTONES --- */
         button { background-color: var(--primary); color: white; padding: 14px 20px; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
@@ -143,16 +162,34 @@
         </div>
 
         <div class="grid-layout">
-            <div class="checklist-container">
-                <h3>Checklist de Actividades</h3>
-                <div style="display: flex; gap: 8px; margin-bottom: 20px;">
-                    <input type="text" id="t-texto" placeholder="¿Qué harás hoy?..." style="flex: 2;">
-                    <input type="date" id="t-fecha" style="flex: 1.2;">
-                    <button onclick="addTarea()" style="width: auto; background: var(--success); box-shadow: none;">+</button>
-                </div>
-                <input type="text" id="buscar-tarea" class="search-input" placeholder=" Buscar actividad..." oninput="filtrarTareas()">
-                <div id="lista-tareas"></div>
+    <div class="checklist-container">
+        <h3>Checklist de Actividades</h3>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+            
+            <div class="voice-input">
+                <button id="btn-voz" onclick="iniciarGrabacion()" aria-label="Iniciar grabación"><i class="fa-solid fa-microphone fa-lg" aria-hidden="true"></i></button>
+                <input type="text" id="t-texto" placeholder="¿Qué harás hoy?...">
             </div>
+            
+            <input type="date" id="t-fecha" style="flex: 1.2; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+            
+            <button onclick="addTarea()" style="width: auto; background: var(--success); box-shadow: none; border: none; color: white; border-radius: 6px; cursor: pointer; padding: 0 15px;">+</button>
+        </div>
+        
+        <input type="text" id="buscar-tarea" class="search-input" placeholder=" Buscar actividad..." oninput="filtrarTareas()">
+        <div id="lista-tareas"></div>
+
+        <div class="stats-container" style="margin-bottom: 20px; margin-top: 10px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+        <span id="progress-text" style="font-weight: bold; color: var(--text-color);">0% completado</span>
+    </div>
+    <div style="width: 100%; background: #e0e0e0; border-radius: 10px; height: 10px; overflow: hidden;">
+        <div id="progress-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.5s ease-in-out;"></div>
+    </div>
+</div>
+    </div>
+
 
             <div class="checklist-container">
                 <h3>Repositorio de Trabajos</h3>
@@ -164,15 +201,8 @@
                 <input type="text" id="buscar-repo" class="search-input" placeholder=" Buscar en el repositorio..." oninput="filtrarRepo()">
                 <div id="lista-repo"></div>
             </div>
-
-           <div class="stats-container" style="margin-bottom: 20px;">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-        <span id="progress-text" style="font-weight: bold; color: var(--text-color);">0% completado</span>
-    </div>
-    <div style="width: 100%; background: #e0e0e0; border-radius: 10px; height: 10px; overflow: hidden;">
-        <div id="progress-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.5s ease-in-out;"></div>
-    </div>
 </div>
+           
 
             <div id="calendar-section">
                 <h3>Planificación Mensual</h3>
@@ -216,6 +246,30 @@
             document.getElementById('mensaje').innerText = 'Error al conectar con la API. Asegúrate de que el servidor esté corriendo.';
         }
     };
+
+    function iniciarGrabacion() {
+    const btnVoz = document.getElementById('btn-voz');
+    const inputTexto = document.getElementById('t-texto');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'es-ES';
+
+    recognition.onstart = () => {
+        btnVoz.classList.add('grabando'); // <-- Aquí se activa el pulso
+        btnVoz.innerText = '🎙️';
+    };
+
+    recognition.onend = () => {
+        btnVoz.classList.remove('grabando'); // <-- Aquí se quita
+        btnVoz.innerText = '🎤';
+    };
+
+    recognition.onresult = (event) => {
+        inputTexto.value = event.results[0][0].transcript;
+    };
+
+    recognition.start();
+}
 
     function cambiarTab(t) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase().includes(t)));
